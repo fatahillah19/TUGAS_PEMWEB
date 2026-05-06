@@ -12,7 +12,11 @@ $allowedPages = [
     'kontak',
     'login',
     'level',
+    'form_level',
+    'detail_level',
     'studies',
+    'form_studies',
+    'detail_studies',
     'myStudies',
 ];
 
