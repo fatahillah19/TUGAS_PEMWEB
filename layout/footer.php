@@ -1,5 +1,3 @@
-<div class="container">
-<div class="alert alert-primary" role="alert">
-  A simple primary alert—check it out!
-</div>
+<div class="alert alert-primary mb-0 text-center" role="alert">
+    &copy; <?= date('Y') ?> Tugas Pemweb - Bootstrap Alert Footer
 </div>

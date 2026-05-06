@@ -1,33 +1,42 @@
 <?php
 class Users
 {
-    //member1 variabel
-    private $koneksi;
-    //member2 konstruktor
+    private PDO $koneksi;
+
     public function __construct()
     {
-        global $dbh; //memanggil variabel di file lain
+        global $dbh;
         $this->koneksi = $dbh;
     }
-    //member3 fungsionalitas
-    public function cekLogin($data)
+
+    public function cekLogin(array $data)
     {
-        $sql = "SELECT * FROM users WHERE
-username = ? AND password = SHA1(MD5(?))";
-        //PDO prepare statement
+        $sql = 'SELECT * FROM users WHERE username = ? LIMIT 1';
         $ps = $this->koneksi->prepare($sql);
-        $ps->execute($data);
-        $rs = $ps->fetch();
-        return $rs;
+        $ps->execute([$data[0]]);
+        $user = $ps->fetch();
+
+        if (!$user) {
+            return false;
+        }
+
+        $inputPassword = (string) $data[1];
+        $storedPassword = (string) ($user['password'] ?? '');
+
+        $valid =
+            $storedPassword === md5($inputPassword) ||
+            $storedPassword === sha1(md5($inputPassword)) ||
+            password_verify($inputPassword, $storedPassword);
+
+        return $valid ? $user : false;
     }
+
     public function getUsers($id)
     {
-        $sql = "SELECT * FROM users WHERE id = ?";
-        //PDO prepare statement
+        $sql = 'SELECT * FROM users WHERE id = ?';
         $ps = $this->koneksi->prepare($sql);
         $ps->execute([$id]);
-        $rs = $ps->fetch();
-        return $rs;
+        return $ps->fetch();
     }
 }
 ?>

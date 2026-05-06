@@ -1,23 +1,33 @@
 <?php
 session_start();
-include "koneksi.php";
 
-$username=$_POST['username'];
-$password=md5($_POST['password']);
+require_once 'koneksi.php';
+require_once 'Models/Users.php';
 
-$query=mysqli_query($conn,"
-SELECT * FROM users
-WHERE username='$username'
-AND password='$password'
-");
-
-$data=mysqli_fetch_assoc($query);
-
-if($data){
-$_SESSION['USERS']=$data;
-header("Location:index.php");
-exit();
-}else{
-echo "User atau password salah";
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: index.php?hal=login');
+    exit;
 }
-?>
+
+$username = trim($_POST['username'] ?? '');
+$password = $_POST['password'] ?? '';
+
+if ($username === '' || $password === '') {
+    $_SESSION['LOGIN_ERROR'] = 'Username dan password wajib diisi.';
+    header('Location: index.php?hal=login');
+    exit;
+}
+
+$model = new Users();
+$data = $model->cekLogin([$username, $password]);
+
+if ($data) {
+    $_SESSION['USERS'] = $data;
+    unset($_SESSION['LOGIN_ERROR']);
+    header('Location: index.php?hal=home');
+    exit;
+}
+
+$_SESSION['LOGIN_ERROR'] = 'User atau password salah.';
+header('Location: index.php?hal=login');
+exit;
